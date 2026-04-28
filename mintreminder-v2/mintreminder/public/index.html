@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#F8F7F4"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Mint Reminder"/>
+<meta name="description" content="Never miss an NFT mint again."/>
+<link rel="manifest" href="/manifest.json"/>
+<title>Mint Reminder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #F8F7F4;
+  --surface: #FFFFFF;
+  --surface2: #F3F2EF;
+  --border: #E8E7E3;
+  --border2: #D8D7D3;
+  --text: #18181B;
+  --text2: #71717A;
+  --text3: #A1A1AA;
+  --primary: #5B6CF9;
+  --primary-bg: #EEF0FE;
+  --primary-text: #3730A3;
+  --red: #EF4444;
+  --red-bg: #FEF2F2;
+  --red-text: #B91C1C;
+  --blue: #3B82F6;
+  --blue-bg: #EFF6FF;
+  --blue-text: #1D4ED8;
+  --green: #22C55E;
+  --green-bg: #F0FDF4;
+  --green-text: #15803D;
+  --amber: #F59E0B;
+  --amber-bg: #FFFBEB;
+  --amber-text: #92400E;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #111113;
+  --surface: #1C1C1F;
+  --surface2: #28282C;
+  --border: #2E2E33;
+  --border2: #3E3E44;
+  --text: #FAFAFA;
+  --text2: #A1A1AA;
+  --text3: #71717A;
+  --primary-bg: #1E2048;
+  --primary-text: #A5B4FC;
+  --red-bg: #2D1515;
+  --red-text: #FCA5A5;
+  --blue-bg: #172554;
+  --blue-text: #93C5FD;
+  --green-bg: #052E16;
+  --green-text: #86EFAC;
+  --amber-bg: #2D1F07;
+  --amber-text: #FCD34D;
+  --shadow: 0 1px 3px rgba(0,0,0,.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition:background .2s,color .2s;
+}
+/* ── Layout ── */
+#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative;}
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+/* ── Scrollable body ── */
+.scroll-area{flex:1;overflow-y:auto;padding-bottom:16px;-webkit-overflow-scrolling:touch;}
+.scroll-area::-webkit-scrollbar{display:none;}
+/* ── Top bar ── */
+.topbar{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:env(safe-area-inset-top, 0) 0 0;
+  flex-shrink:0;
+}
+.topbar-inner{padding:18px 20px 14px;}
+.topbar-sub{font-size:12px;color:var(--text3);margin-bottom:3px;font-weight:500;}
+.topbar-row{display:flex;align-items:flex-end;justify-content:space-between;}
+.topbar-title{font-size:24px;font-weight:700;color:var(--text);letter-spacing:-0.4px;}
+.topbar-badge{font-size:12px;font-weight:600;color:var(--primary);background:var(--primary-bg);padding:4px 11px;border-radius:20px;}
+/* ── Filter chips ── */
+.filters{
+  display:flex;gap:6px;
+  padding:10px 20px 12px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+.filters::-webkit-scrollbar{display:none;}
+.chip{
+  white-space:nowrap;padding:6px 14px;
+  border-radius:20px;font-size:13px;font-weight:600;
+  border:1px solid var(--border);color:var(--text2);
+  background:var(--bg);cursor:pointer;
+  transition:all .15s;flex-shrink:0;
+}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff;}
+/* ── Cards ── */
+.list{padding:14px 16px 80px;}
+.card{
+  background:var(--surface);
+  border-radius:var(--radius-lg);
+  border:1px solid var(--border);
+  margin-bottom:10px;
+  padding:14px 15px 12px;
+  box-shadow:var(--shadow);
+  transition:transform .1s,box-shadow .1s;
+  cursor:pointer;
+}
+.card:active{transform:scale(.985);box-shadow:none;}
+.card.urgent{border-color:#FECACA;}
+[data-theme="dark"] .card.urgent{border-color:#7F1D1D;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;}
+.card-name{font-size:15px;font-weight:700;color:var(--text);line-height:1.3;}
+.card-date{font-size:12px;color:var(--text3);margin-top:2px;font-weight:500;}
+.time-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0;margin-left:8px;}
+.pill-urgent{background:var(--red-bg);color:var(--red-text);}
+.pill-soon{background:var(--amber-bg);color:var(--amber-text);}
+.pill-normal{background:var(--surface2);color:var(--text2);}
+.pill-done{background:var(--green-bg);color:var(--green-text);}
+.pill-missed{background:var(--red-bg);color:var(--red-text);}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;letter-spacing:.1px;}
+.tag-fcfs{background:var(--red-bg);color:var(--red-text);}
+.tag-gtd{background:var(--blue-bg);color:var(--blue-text);}
+.tag-free{background:var(--green-bg);color:var(--green-text);}
+.tag-paid{background:var(--amber-bg);color:var(--amber-text);}
+.tag-price{background:var(--surface2);color:var(--text2);}
+.card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border);}
+.card-link{font-size:12px;font-weight:600;color:var(--primary);text-decoration:none;}
+.card-link:hover{text-decoration:underline;}
+.card-status-btn{font-size:12px;color:var(--text3);font-weight:500;cursor:pointer;background:none;border:none;padding:0;font-family:var(--font);}
+.card-status-btn:hover{color:var(--text2);}
+.card-notes{font-size:12px;color:var(--text3);margin-bottom:9px;line-height:1.4;}
+/* ── Empty state ── */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 40px;text-align:center;flex:1;}
+.empty-icon{width:56px;height:56px;background:var(--surface2);border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+.empty-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.empty-sub{font-size:14px;color:var(--text3);line-height:1.6;}
+/* ── FAB ── */
+.fab{
+  position:fixed;bottom:calc(72px + env(safe-area-inset-bottom,0px));right:20px;
+  width:52px;height:52px;border-radius:26px;
+  background:var(--primary);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(91,108,249,.4);
+  transition:transform .15s,box-shadow .15s;
+  z-index:100;
+}
+.fab:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(91,108,249,.5);}
+.fab:active{transform:scale(.93);}
+/* ── Bottom nav ── */
+.bnav{
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  flex-shrink:0;
+  z-index:99;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 0 8px;cursor:pointer;background:none;border:none;
+  font-family:var(--font);transition:opacity .1s;
+}
+.nav-btn:active{opacity:.6;}
+.nav-label{font-size:10px;font-weight:600;color:var(--text3);}
+.nav-btn.on .nav-label{color:var(--primary);}
+/* ── Modal ── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.35);z-index:200;
+  align-items:flex-end;
+  backdrop-filter:blur(2px);
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--surface);
+  border-radius:20px 20px 0 0;
+  width:100%;max-width:480px;margin:0 auto;
+  max-height:92vh;display:flex;flex-direction:column;
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.32,.72,0,1);
+}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.modal-title{font-size:16px;font-weight:700;color:var(--text);}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;background:var(--surface2);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text2);font-family:var(--font);
+  transition:background .15s;
+}
+.modal-close:hover{background:var(--border);}
+.modal-save{
+  background:var(--primary);color:#fff;border:none;
+  padding:8px 18px;border-radius:10px;font-size:14px;font-weight:700;
+  cursor:pointer;font-family:var(--font);transition:opacity .15s;
+}
+.modal-save:hover{opacity:.9;}
+.modal-save:disabled{opacity:.5;cursor:not-allowed;}
+.modal-body{overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;}
+.modal-body::-webkit-scrollbar{display:none;}
+/* ── Form fields ── */
+.field{display:flex;flex-direction:column;gap:6px;}
+.field-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;}
+.field-input{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding:11px 13px;font-size:14px;
+  color:var(--text);font-family:var(--font);
+  transition:border-color .15s;outline:none;
+  width:100%;
+}
+.field-input::placeholder{color:var(--text3);}
+.field-input:focus{border-color:var(--primary);}
+.field-input.error{border-color:var(--red);}
+textarea.field-input{resize:none;height:80px;line-height:1.5;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+/* ── Selector cards ── */
+.sel-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sel-opt{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:13px 12px;
+  text-align:center;cursor:pointer;
+  transition:all .15s;
+}
+.sel-opt:hover{border-color:var(--border2);}
+.sel-opt.on{border-color:var(--primary);background:var(--primary-bg);}
+.sel-opt-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.sel-opt-sub{font-size:11px;color:var(--text3);}
+.sel-opt.on .sel-opt-title{color:var(--primary-text);}
+/* ── Hint box ── */
+.hint{
+  background:var(--primary-bg);border-radius:var(--radius);
+  padding:11px 14px;font-size:12px;color:var(--primary-text);line-height:1.6;
+  font-weight:500;
+}
+/* ── Notification banner ── */
+.notif-banner{
+  display:none;margin:12px 16px;background:var(--amber-bg);
+  border:1px solid var(--amber);border-radius:var(--radius);
+  padding:11px 14px;font-size:13px;color:var(--amber-text);
+  line-height:1.5;font-weight:500;cursor:pointer;
+}
+.notif-banner.show{display:block;}
+/* ── Calendar ── */
+.cal-header{
+  background:var(--surface);padding:16px 20px 14px;
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.cal-month{font-size:17px;font-weight:700;color:var(--text);}
+.cal-arrow{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--surface2);border:none;cursor:pointer;
+  font-size:18px;color:var(--text2);display:flex;align-items:center;
+  justify-content:center;transition:background .15s;
+}
+.cal-arrow:hover{background:var(--border);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-dow{font-size:11px;font-weight:700;color:var(--text3);text-align:center;padding:4px 0;}
+.cal-cell{
+  aspect-ratio:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;border-radius:8px;
+  cursor:pointer;position:relative;transition:background .1s;
+}
+.cal-cell:hover{background:var(--surface2);}
+.cal-num{font-size:13px;color:var(--text2);font-weight:500;}
+.cal-cell.today .cal-num{color:var(--primary);font-weight:700;}
+.cal-cell.selected{background:var(--primary);}
+.cal-cell.selected .cal-num{color:#fff;font-weight:700;}
+.cal-cell.other-month .cal-num{color:var(--text3);opacity:.4;}
+.dot-wrap{display:flex;gap:2px;position:absolute;bottom:4px;}
+.cal-dot{width:4px;height:4px;border-radius:2px;}
+.cal-events{padding:14px 16px 80px;}
+.cal-day-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px;}
+.cal-event{
+  background:var(--surface);border-radius:var(--radius);
+  border:1px solid var(--border);padding:11px 13px;
+  margin-bottom:8px;display:flex;align-items:center;gap:11px;
+  box-shadow:var(--shadow);
+}
+.cal-event-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.cal-event-name{font-size:13px;font-weight:700;color:var(--text);}
+.cal-event-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+/* ── Settings ── */
+.settings-section{padding:0 16px;}
+.settings-group{
+  background:var(--surface);border-radius:var(--radius-lg);
+  border:1px solid var(--border);overflow:hidden;
+  box-shadow:var(--shadow);margin-bottom:8px;
+}
+.setting-row{
+  display:flex;align-items:center;gap:13px;
+  padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;
+  transition:background .1s;
+}
+.setting-row:last-child{border-bottom:none;}
+.setting-row:hover{background:var(--surface2);}
+.setting-icon{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--primary-bg);display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;
+}
+.setting-label{font-size:14px;font-weight:600;color:var(--text);flex:1;}
+.setting-sub{font-size:12px;color:var(--text3);margin-top:1px;}
+.setting-chevron{font-size:16px;color:var(--text3);}
+.toggle{
+  width:42px;height:24px;background:var(--border);border-radius:12px;
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;
+}
+.toggle.on{background:var(--primary);}
+.toggle::after{
+  content:'';position:absolute;left:3px;top:3px;
+  width:18px;height:18px;background:#fff;border-radius:50%;
+  transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+.toggle.on::after{transform:translateX(18px);}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px;margin-bottom:8px;}
+.stat-box{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px 16px;
+  box-shadow:var(--shadow);
+}
+.stat-num{font-size:30px;font-weight:700;line-height:1;}
+.stat-lbl{font-size:12px;color:var(--text3);margin-top:4px;font-weight:500;}
+/* ── Action sheet ── */
+.sheet-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.35);z-index:300;
+  align-items:flex-end;backdrop-filter:blur(2px);
+}
+.sheet-overlay.open{display:flex;}
+.sheet{
+  background:var(--surface);border-radius:20px 20px 0 0;
+  width:100%;max-width:480px;margin:0 auto;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.32,.72,0,1);
+}
+.sheet-overlay.open .sheet{transform:translateY(0);}
+.sheet-title{font-size:13px;font-weight:700;color:var(--text3);text-align:center;padding:8px 0 12px;letter-spacing:.3px;}
+.sheet-btn{
+  display:flex;align-items:center;width:100%;padding:14px 12px;
+  border:none;background:none;border-radius:var(--radius);
+  font-size:16px;font-weight:500;color:var(--text);
+  cursor:pointer;font-family:var(--font);transition:background .1s;gap:12px;
+}
+.sheet-btn:hover{background:var(--surface2);}
+.sheet-btn.danger{color:var(--red);}
+.sheet-btn.cancel{color:var(--text2);margin-top:6px;border-top:1px solid var(--border);padding-top:14px;}
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));
+  left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:var(--bg);
+  padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;
+  opacity:0;transition:all .25s;z-index:500;white-space:nowrap;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+/* ── Notif permission prompt ── */
+.notif-prompt{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-lg);margin:12px 16px;
+  padding:14px 16px;display:none;align-items:center;gap:12px;
+  box-shadow:var(--shadow);
+}
+.notif-prompt.show{display:flex;}
+.notif-prompt-text{flex:1;font-size:13px;color:var(--text);font-weight:500;line-height:1.4;}
+.notif-prompt-text span{color:var(--text3);font-weight:400;}
+.notif-enable-btn{
+  background:var(--primary);color:#fff;border:none;
+  padding:8px 14px;border-radius:9px;font-size:13px;font-weight:700;
+  cursor:pointer;font-family:var(--font);white-space:nowrap;
+}
+/* ── Responsive ── */
+@media(min-width:481px){
+  #app{border-left:1px solid var(--border);border-right:1px solid var(--border);}
+  .modal-overlay,.sheet-overlay{padding:0 calc((100vw - 480px)/2);}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── REMINDERS SCREEN ── -->
+  <div id="sc-home" class="screen active">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-sub" id="greeting">Good morning</div>
+        <div class="topbar-row">
+          <div class="topbar-title">Reminders</div>
+          <div class="topbar-badge" id="upcoming-count">0 upcoming</div>
+        </div>
+      </div>
+      <div class="filters" id="filter-row">
+        <div class="chip on" data-filter="all">All</div>
+        <div class="chip" data-filter="upcoming">Upcoming</div>
+        <div class="chip" data-filter="fcfs">FCFS</div>
+        <div class="chip" data-filter="gtd">GTD</div>
+        <div class="chip" data-filter="free">Free</div>
+        <div class="chip" data-filter="paid">Paid</div>
+        <div class="chip" data-filter="minted">Minted</div>
+      </div>
+    </div>
+    <div class="notif-prompt" id="notif-prompt">
+      <div class="notif-prompt-text">
+        Enable notifications <span>so we can alert you before mints.</span>
+      </div>
+      <button class="notif-enable-btn" onclick="requestNotifPermission()">Enable</button>
+    </div>
+    <div class="scroll-area">
+      <div class="list" id="reminders-list"></div>
+    </div>
+    <button class="fab" onclick="openAddModal()" aria-label="Add reminder">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <line x1="11" y1="3" x2="11" y2="19" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
+        <line x1="3" y1="11" x2="19" y2="11" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ── CALENDAR SCREEN ── -->
+  <div id="sc-cal" class="screen">
+    <div class="cal-header">
+      <div class="cal-nav">
+        <button class="cal-arrow" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-month" id="cal-month-label">April 2026</div>
+        <button class="cal-arrow" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="scroll-area">
+      <div class="cal-events" id="cal-events"></div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS SCREEN ── -->
+  <div id="sc-settings" class="screen">
+    <div class="topbar"><div class="topbar-inner">
+      <div class="topbar-title">Settings</div>
+    </div></div>
+    <div class="scroll-area" style="padding-top:14px;">
+      <div class="settings-section" style="margin-bottom:8px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;">Appearance</div>
+        <div class="settings-group">
+          <div class="setting-row" onclick="toggleTheme()">
+            <div class="setting-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v1.2M8 13.8V15M1 8h1.2M13.8 8H15M3.1 3.1l.85.85M12.05 12.05l.85.85M3.1 12.9l.85-.85M12.05 3.95l.85-.85M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z" stroke="var(--primary)" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div style="flex:1"><div class="setting-label">Dark mode</div><div class="setting-sub" id="theme-sub">Currently light</div></div>
+            <div class="toggle" id="theme-toggle"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-bottom:8px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;">Notifications</div>
+        <div class="settings-group">
+          <div class="setting-row" onclick="requestNotifPermission()">
+            <div class="setting-icon">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a5 5 0 0 1 5 5v3l1 1.5H2L3 9.5v-3a5 5 0 0 1 5-5zM6.5 13.5a1.5 1.5 0 0 0 3 0" stroke="var(--primary)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div style="flex:1"><div class="setting-label">Push notifications</div><div class="setting-sub" id="notif-status-text">Tap to enable</div></div>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="var(--text3)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin:0 16px 8px;">Your stats</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" style="color:var(--primary)" id="st-total">0</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--blue)" id="st-upcoming">0</div><div class="stat-lbl">Upcoming</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--green)" id="st-minted">0</div><div class="stat-lbl">Minted</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--red)" id="st-missed">0</div><div class="stat-lbl">Missed</div></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin:14px 16px 8px;">Community</div>
+      <div class="settings-section">
+        <div class="settings-group">
+          <a class="setting-row" href="https://twitter.com" target="_blank" style="text-decoration:none">
+            <div class="setting-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M15 2L9.3 8.2M15 2h-4M15 2v4M7 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9" stroke="var(--primary)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div style="flex:1"><div class="setting-label">Twitter / X</div><div class="setting-sub">Drop announcements</div></div>
+            <span class="setting-chevron">›</span>
+          </a>
+          <a class="setting-row" href="https://discord.com" target="_blank" style="text-decoration:none">
+            <div class="setting-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M15 2L9.3 8.2M15 2h-4M15 2v4M7 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9" stroke="var(--primary)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div style="flex:1"><div class="setting-label">Discord</div><div class="setting-sub">Community and alpha</div></div>
+            <span class="setting-chevron">›</span>
+          </a>
+          <a class="setting-row" href="https://t.me" target="_blank" style="text-decoration:none">
+            <div class="setting-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M15 2L9.3 8.2M15 2h-4M15 2v4M7 3H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9" stroke="var(--primary)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div style="flex:1"><div class="setting-label">Telegram</div><div class="setting-sub">Quick mint alerts</div></div>
+            <span class="setting-chevron">›</span>
+          </a>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:24px 0 40px;font-size:12px;color:var(--text3);">Mint Reminder v1.0</div>
+    </div>
+  </div>
+
+  <!-- ── BOTTOM NAV ── -->
+  <nav class="bnav">
+    <button class="nav-btn on" data-screen="home" onclick="switchScreen('home',this)">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="10" width="6" height="8" rx="1.5" stroke="var(--primary)" stroke-width="1.6"/>
+        <rect x="11" y="2" width="7" height="16" rx="1.5" stroke="var(--primary)" stroke-width="1.6"/>
+      </svg>
+      <span class="nav-label" style="color:var(--primary)">Reminders</span>
+    </button>
+    <button class="nav-btn" data-screen="cal" onclick="switchScreen('cal',this)">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2" y="4" width="16" height="14" rx="2" stroke="var(--text3)" stroke-width="1.6"/>
+        <line x1="6" y1="2" x2="6" y2="6" stroke="var(--text3)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="14" y1="2" x2="14" y2="6" stroke="var(--text3)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="2" y1="9" x2="18" y2="9" stroke="var(--text3)" stroke-width="1.6"/>
+      </svg>
+      <span class="nav-label">Calendar</span>
+    </button>
+    <button class="nav-btn" data-screen="settings" onclick="switchScreen('settings',this)">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="8" stroke="var(--text3)" stroke-width="1.6"/>
+        <line x1="10" y1="7" x2="10" y2="11" stroke="var(--text3)" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="10" cy="13.5" r="1.1" fill="var(--text3)"/>
+      </svg>
+      <span class="nav-label">Settings</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ── ADD / EDIT MODAL ── -->
+<div class="modal-overlay" id="add-modal-overlay" onclick="closeModalOnOverlay(event)">
+  <div class="modal" id="add-modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+      <div class="modal-title" id="modal-title-text">New reminder</div>
+      <button class="modal-save" id="modal-save-btn" onclick="saveReminder()">Save</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="field">
+        <div class="field-label">Project name</div>
+        <input class="field-input" id="f-name" type="text" placeholder="e.g. Pudgy Penguins" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <div class="field-label">Access type</div>
+        <div class="sel-grid">
+          <div class="sel-opt on" data-group="access" data-val="fcfs" onclick="selectOpt(this)">
+            <div class="sel-opt-title">FCFS</div>
+            <div class="sel-opt-sub">First come, first served</div>
+          </div>
+          <div class="sel-opt" data-group="access" data-val="gtd" onclick="selectOpt(this)">
+            <div class="sel-opt-title">GTD</div>
+            <div class="sel-opt-sub">Guaranteed spot</div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Cost</div>
+        <div class="sel-grid">
+          <div class="sel-opt on" data-group="cost" data-val="free" onclick="selectOpt(this)">
+            <div class="sel-opt-title">Free</div>
+            <div class="sel-opt-sub">No cost to mint</div>
+          </div>
+          <div class="sel-opt" data-group="cost" data-val="paid" onclick="selectOpt(this)">
+            <div class="sel-opt-title">Paid</div>
+            <div class="sel-opt-sub">Requires payment</div>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="notif-hint">FCFS + Free: reminders 1 day, 1 hour, 15 min and 5 min before.</div>
+      <div class="field">
+        <div class="field-label">Mint date & time</div>
+        <div class="field-row">
+          <input class="field-input" id="f-date" type="date"/>
+          <input class="field-input" id="f-time" type="time" value="12:00"/>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Mint price (optional)</div>
+        <input class="field-input" id="f-price" type="text" placeholder="0.08 ETH, 2 SOL, etc."/>
+      </div>
+      <div class="field">
+        <div class="field-label">Website (optional)</div>
+        <input class="field-input" id="f-url" type="url" placeholder="https://mintsite.xyz"/>
+      </div>
+      <div class="field">
+        <div class="field-label">Notes (optional)</div>
+        <textarea class="field-input" id="f-notes" placeholder="Wallet tips, discord link, requirements…"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── STATUS ACTION SHEET ── -->
+<div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-title" id="sheet-title">Update status</div>
+    <button class="sheet-btn" onclick="setStatus('minted')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="var(--green)" stroke-width="1.5"/><path d="M5.5 9l2.5 2.5 4.5-5" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Minted it
+    </button>
+    <button class="sheet-btn danger" onclick="setStatus('missed')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="var(--red)" stroke-width="1.5"/><line x1="6" y1="6" x2="12" y2="12" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="6" x2="6" y2="12" stroke="var(--red)" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Missed it
+    </button>
+    <button class="sheet-btn" onclick="setStatus('skipped')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="var(--text3)" stroke-width="1.5"/><path d="M6 9h6M10 7l2 2-2 2" stroke="var(--text3)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Skipped
+    </button>
+    <button class="sheet-btn" style="color:var(--red)" onclick="deleteReminder()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 5h12M7 5V3.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V5M14 5l-.8 9.5a1 1 0 0 1-1 .5H5.8a1 1 0 0 1-1-.5L4 5" stroke="var(--red)" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Delete reminder
+    </button>
+    <button class="sheet-btn cancel" onclick="closeSheet()">Cancel</button>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let reminders = JSON.parse(localStorage.getItem('reminders') || '[]');
+let settings  = JSON.parse(localStorage.getItem('settings')  || '{"theme":"light","notifGranted":false}');
+let activeFilter = 'all';
+let editingId = null;
+let sheetTargetId = null;
+let calDate = new Date();
+let calSelectedDate = fmtDate(new Date());
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  applyTheme();
+  setGreeting();
+  registerSW();
+  checkNotifPermission();
+  renderList();
+  renderCalendar();
+  updateStats();
+  // Default date to tomorrow
+  const tom = new Date(); tom.setDate(tom.getDate()+1);
+  document.getElementById('f-date').value = fmtDate(tom);
+  // Update every minute for time-left pills
+  setInterval(() => { renderList(); renderCalendar(); }, 60000);
+});
+
+// ─────────────────────────────────────────────
+//  SERVICE WORKER
+// ─────────────────────────────────────────────
+async function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    console.log('SW registered:', reg.scope);
+    // Re-schedule all upcoming reminders on load
+    navigator.serviceWorker.ready.then(() => scheduleAllNotifications());
+  } catch(e) { console.warn('SW reg failed:', e); }
+}
+
+// ─────────────────────────────────────────────
+//  NOTIFICATIONS
+// ─────────────────────────────────────────────
+async function requestNotifPermission() {
+  if (!('Notification' in window)) { showToast('Notifications not supported in this browser'); return; }
+  if (Notification.permission === 'granted') { showToast('Notifications already enabled'); updateNotifUI(); return; }
+  const perm = await Notification.requestPermission();
+  settings.notifGranted = perm === 'granted';
+  saveSettings();
+  updateNotifUI();
+  if (perm === 'granted') {
+    showToast('Notifications enabled!');
+    scheduleAllNotifications();
+  } else {
+    showToast('Permission denied — check browser settings');
+  }
+}
+
+function checkNotifPermission() {
+  if (!('Notification' in window)) return;
+  const granted = Notification.permission === 'granted';
+  settings.notifGranted = granted;
+  saveSettings();
+  updateNotifUI();
+}
+
+function updateNotifUI() {
+  const granted = Notification.permission === 'granted';
+  document.getElementById('notif-prompt').classList.toggle('show', !granted && 'Notification' in window);
+  document.getElementById('notif-status-text').textContent = granted ? 'Enabled — you will get alerts' : 'Tap to enable';
+}
+
+// Notification offsets in minutes
+function getOffsets(access, cost) {
+  const offsets = [];
+  if (cost === 'paid') offsets.push({ mins: 2880, label: '2 days before — have your funds ready' });
+  offsets.push({ mins: 1440, label: '1 day before' });
+  offsets.push({ mins: 60,   label: '1 hour before' });
+  if (access === 'fcfs') {
+    offsets.push({ mins: 15, label: '15 minutes — get ready!' });
+    offsets.push({ mins: 5,  label: '5 MINUTES — GO NOW!' });
+  }
+  return offsets;
+}
+
+function scheduleAllNotifications() {
+  if (Notification.permission !== 'granted') return;
+  if (!navigator.serviceWorker.controller) return;
+  reminders.filter(r => r.status === 'upcoming').forEach(r => scheduleForReminder(r));
+}
+
+function scheduleForReminder(r) {
+  if (Notification.permission !== 'granted') return;
+  const offsets = getOffsets(r.accessType, r.costType);
+  const mintTime = new Date(r.mintDate).getTime();
+  const now = Date.now();
+  offsets.forEach(off => {
+    const fireAt = mintTime - off.mins * 60000;
+    const delay = fireAt - now;
+    if (delay > 0) {
+      const body = r.accessType === 'fcfs' && off.mins <= 5
+        ? `${r.projectName} is minting NOW — First come first served!`
+        : `${r.projectName} mints in ${off.label}${r.mintPrice ? ' · '+r.mintPrice : ''}`;
+      // Use SW to show timed notification
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+          type: 'SCHEDULE_NOTIF',
+          id: `${r.id}-${off.mins}`,
+          title: 'Mint Reminder',
+          body,
+          delay,
+          tag: `${r.id}-${off.mins}`
+        });
+      }
+    }
+  });
+}
+
+function cancelNotificationsForReminder(id) {
+  if (navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({ type: 'CANCEL_NOTIF', id });
+  }
+}
+
+// ─────────────────────────────────────────────
+//  CRUD
+// ─────────────────────────────────────────────
+function saveReminder() {
+  const name  = document.getElementById('f-name').value.trim();
+  const date  = document.getElementById('f-date').value;
+  const time  = document.getElementById('f-time').value;
+  const price = document.getElementById('f-price').value.trim();
+  const url   = document.getElementById('f-url').value.trim();
+  const notes = document.getElementById('f-notes').value.trim();
+  const access = getSelected('access');
+  const cost   = getSelected('cost');
+
+  if (!name) { document.getElementById('f-name').classList.add('error'); document.getElementById('f-name').focus(); return; }
+  if (!date || !time) { showToast('Please set a date and time'); return; }
+
+  const mintDate = new Date(`${date}T${time}`).toISOString();
+
+  if (editingId) {
+    const idx = reminders.findIndex(r => r.id === editingId);
+    if (idx >= 0) {
+      cancelNotificationsForReminder(editingId);
+      reminders[idx] = { ...reminders[idx], projectName:name, mintDate, accessType:access, costType:cost, mintPrice:price, websiteUrl:url, notes };
+      scheduleForReminder(reminders[idx]);
+    }
+    showToast('Reminder updated');
+  } else {
+    const r = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      projectName: name, mintDate, accessType: access, costType: cost,
+      mintPrice: price, websiteUrl: url, notes,
+      status: 'upcoming', createdAt: new Date().toISOString()
+    };
+    reminders.unshift(r);
+    scheduleForReminder(r);
+    showToast('Reminder added');
+  }
+
+  saveReminders();
+  closeAddModal();
+  renderList();
+  renderCalendar();
+  updateStats();
+}
+
+function deleteReminder() {
+  if (!sheetTargetId) return;
+  cancelNotificationsForReminder(sheetTargetId);
+  reminders = reminders.filter(r => r.id !== sheetTargetId);
+  saveReminders();
+  closeSheet();
+  renderList();
+  renderCalendar();
+  updateStats();
+  showToast('Reminder deleted');
+}
+
+function setStatus(status) {
+  if (!sheetTargetId) return;
+  const r = reminders.find(r => r.id === sheetTargetId);
+  if (r) {
+    r.status = status;
+    if (status !== 'upcoming') cancelNotificationsForReminder(r.id);
+  }
+  saveReminders();
+  closeSheet();
+  renderList();
+  updateStats();
+  const labels = { minted:'Marked as minted', missed:'Marked as missed', skipped:'Marked as skipped' };
+  showToast(labels[status] || 'Updated');
+}
+
+// ─────────────────────────────────────────────
+//  RENDER LIST
+// ─────────────────────────────────────────────
+function renderList() {
+  const container = document.getElementById('reminders-list');
+  let list = [...reminders].sort((a,b) => new Date(a.mintDate)-new Date(b.mintDate));
+
+  if (activeFilter === 'upcoming') list = list.filter(r => r.status === 'upcoming');
+  else if (activeFilter === 'minted') list = list.filter(r => r.status === 'minted');
+  else if (activeFilter === 'fcfs') list = list.filter(r => r.accessType === 'fcfs');
+  else if (activeFilter === 'gtd')  list = list.filter(r => r.accessType === 'gtd');
+  else if (activeFilter === 'free') list = list.filter(r => r.costType === 'free');
+  else if (activeFilter === 'paid') list = list.filter(r => r.costType === 'paid');
+
+  const upcoming = reminders.filter(r => r.status === 'upcoming').length;
+  document.getElementById('upcoming-count').textContent = upcoming + ' upcoming';
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="3" y="5" width="20" height="18" rx="3" stroke="var(--text3)" stroke-width="1.8"/><line x1="8" y1="2" x2="8" y2="8" stroke="var(--text3)" stroke-width="1.8" stroke-linecap="round"/><line x1="18" y1="2" x2="18" y2="8" stroke="var(--text3)" stroke-width="1.8" stroke-linecap="round"/><line x1="3" y1="12" x2="23" y2="12" stroke="var(--text3)" stroke-width="1.8"/></svg>
+        </div>
+        <div class="empty-title">${activeFilter === 'all' ? 'No reminders yet' : 'Nothing here'}</div>
+        <div class="empty-sub">${activeFilter === 'all' ? 'Tap + to add your first NFT mint reminder' : 'Try a different filter'}</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(r => cardHTML(r)).join('');
+}
+
+function cardHTML(r) {
+  const now = Date.now();
+  const mint = new Date(r.mintDate).getTime();
+  const diff = mint - now;
+  const hrs = diff / 3600000;
+
+  let pillClass = 'pill-normal', pillText = '';
+  if (r.status === 'minted') { pillClass='pill-done'; pillText='Minted'; }
+  else if (r.status === 'missed') { pillClass='pill-missed'; pillText='Missed'; }
+  else if (r.status === 'skipped') { pillClass='pill-normal'; pillText='Skipped'; }
+  else if (diff < 0) { pillClass='pill-missed'; pillText='Ended'; }
+  else if (hrs < 1)  { pillClass='pill-urgent'; pillText=Math.round(hrs*60)+'m left'; }
+  else if (hrs < 24) { pillClass='pill-soon';   pillText=Math.floor(hrs)+'h left'; }
+  else               { pillClass='pill-normal';  pillText=Math.floor(hrs/24)+'d left'; }
+
+  const urgent = r.status==='upcoming' && diff>0 && diff < 3600000;
+
+  const tagA = r.accessType==='fcfs'
+    ? `<span class="tag tag-fcfs">FCFS</span>`
+    : `<span class="tag tag-gtd">GTD</span>`;
+  const tagC = r.costType==='free'
+    ? `<span class="tag tag-free">Free</span>`
+    : `<span class="tag tag-paid">Paid</span>`;
+  const tagP = r.mintPrice ? `<span class="tag tag-price">${esc(r.mintPrice)}</span>` : '';
+
+  const footL = r.websiteUrl
+    ? `<a class="card-link" href="${esc(r.websiteUrl)}" target="_blank" onclick="event.stopPropagation()">mint site ↗</a>`
+    : `<span></span>`;
+  const footR = r.status === 'upcoming'
+    ? `<button class="card-status-btn" onclick="event.stopPropagation();openSheet('${r.id}')">update status</button>`
+    : `<span style="font-size:12px;color:var(--text3);font-weight:500">${r.status}</span>`;
+  const notesHTML = r.notes ? `<div class="card-notes">${esc(r.notes)}</div>` : '';
+
+  return `
+  <div class="card${urgent?' urgent':''}" onclick="openEditModal('${r.id}')">
+    <div class="card-top">
+      <div>
+        <div class="card-name">${esc(r.projectName)}</div>
+        <div class="card-date">${fmtDisplay(r.mintDate)}</div>
+      </div>
+      <span class="time-pill ${pillClass}">${pillText}</span>
+    </div>
+    <div class="tags">${tagA}${tagC}${tagP}</div>
+    ${notesHTML}
+    <div class="card-foot">${footL}${footR}</div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+//  CALENDAR
+// ─────────────────────────────────────────────
+function renderCalendar() {
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  document.getElementById('cal-month-label').textContent =
+    new Date(y, m, 1).toLocaleDateString('en-US', { month:'long', year:'numeric' });
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const today = fmtDate(new Date());
+
+  // Build dot map
+  const dotMap = {};
+  reminders.forEach(r => {
+    const d = fmtDate(new Date(r.mintDate));
+    if (!dotMap[d]) dotMap[d] = new Set();
+    dotMap[d].add(r.accessType);
+  });
+
+  const dows = ['S','M','T','W','T','F','S'];
+  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+  for (let i=0;i<firstDay;i++) html += `<div class="cal-cell other-month"></div>`;
+  for (let d=1; d<=daysInMonth; d++) {
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dots = dotMap[ds] ? [...dotMap[ds]].map(t =>
+      `<div class="cal-dot" style="background:${t==='fcfs'?'var(--red)':'var(--blue)'}"></div>`
+    ).join('') : '';
+    const cls = [
+      'cal-cell',
+      ds === today ? 'today' : '',
+      ds === calSelectedDate ? 'selected' : ''
+    ].filter(Boolean).join(' ');
+    html += `<div class="${cls}" onclick="selectCalDay('${ds}')">
+      <span class="cal-num">${d}</span>
+      ${dots ? `<div class="dot-wrap">${dots}</div>` : ''}
+    </div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+  renderDayEvents();
+}
+
+function selectCalDay(ds) {
+  calSelectedDate = ds;
+  renderCalendar();
+}
+
+function changeMonth(dir) {
+  calDate.setMonth(calDate.getMonth() + dir);
+  renderCalendar();
+}
+
+function renderDayEvents() {
+  const dayRems = reminders.filter(r => fmtDate(new Date(r.mintDate)) === calSelectedDate)
+    .sort((a,b) => new Date(a.mintDate)-new Date(b.mintDate));
+  const d = new Date(calSelectedDate + 'T12:00:00');
+  const label = d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  if (!dayRems.length) {
+    document.getElementById('cal-events').innerHTML = `
+      <div class="cal-day-title">${label}</div>
+      <div style="padding:30px 0;text-align:center;color:var(--text3);font-size:14px;">No mints on this day</div>`;
+    return;
+  }
+  document.getElementById('cal-events').innerHTML = `
+    <div class="cal-day-title">${label}</div>
+    ${dayRems.map(r => `
+      <div class="cal-event">
+        <div class="cal-event-dot" style="background:${r.accessType==='fcfs'?'var(--red)':'var(--blue)'}"></div>
+        <div>
+          <div class="cal-event-name">${esc(r.projectName)}</div>
+          <div class="cal-event-meta">${new Date(r.mintDate).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})} · ${r.accessType.toUpperCase()} · ${r.costType}${r.mintPrice?' · '+esc(r.mintPrice):''}</div>
+        </div>
+      </div>`).join('')}`;
+}
+
+// ─────────────────────────────────────────────
+//  MODAL
+// ─────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modal-title-text').textContent = 'New reminder';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-price').value = '';
+  document.getElementById('f-url').value = '';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('f-name').classList.remove('error');
+  const tom = new Date(); tom.setDate(tom.getDate()+1);
+  document.getElementById('f-date').value = fmtDate(tom);
+  document.getElementById('f-time').value = '12:00';
+  // Reset selectors
+  setSelected('access','fcfs');
+  setSelected('cost','free');
+  updateHint();
+  document.getElementById('add-modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-name').focus(), 350);
+}
+
+function openEditModal(id) {
+  const r = reminders.find(r => r.id === id);
+  if (!r) return;
+  editingId = id;
+  document.getElementById('modal-title-text').textContent = 'Edit reminder';
+  document.getElementById('f-name').value = r.projectName;
+  document.getElementById('f-price').value = r.mintPrice || '';
+  document.getElementById('f-url').value = r.websiteUrl || '';
+  document.getElementById('f-notes').value = r.notes || '';
+  const dt = new Date(r.mintDate);
+  document.getElementById('f-date').value = fmtDate(dt);
+  document.getElementById('f-time').value = dt.toTimeString().slice(0,5);
+  setSelected('access', r.accessType);
+  setSelected('cost', r.costType);
+  updateHint();
+  document.getElementById('add-modal-overlay').classList.add('open');
+}
+
+function closeAddModal() {
+  document.getElementById('add-modal-overlay').classList.remove('open');
+}
+
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('add-modal-overlay')) closeAddModal();
+}
+
+// ─────────────────────────────────────────────
+//  ACTION SHEET
+// ─────────────────────────────────────────────
+function openSheet(id) {
+  sheetTargetId = id;
+  const r = reminders.find(r => r.id === id);
+  document.getElementById('sheet-title').textContent = r ? r.projectName : 'Options';
+  document.getElementById('sheet-overlay').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheet-overlay').classList.remove('open');
+}
+
+// ─────────────────────────────────────────────
+//  SELECTOR HELPERS
+// ─────────────────────────────────────────────
+function selectOpt(el) {
+  const group = el.dataset.group;
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(o => o.classList.remove('on'));
+  el.classList.add('on');
+  updateHint();
+}
+
+function getSelected(group) {
+  const el = document.querySelector(`[data-group="${group}"].on`);
+  return el ? el.dataset.val : null;
+}
+
+function setSelected(group, val) {
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(o => {
+    o.classList.toggle('on', o.dataset.val === val);
+  });
+}
+
+function updateHint() {
+  const a = getSelected('access'), c = getSelected('cost');
+  const map = {
+    'fcfs-free': 'FCFS + Free: reminders 1 day, 1 hour, 15 min and 5 min before.',
+    'fcfs-paid': 'FCFS + Paid: reminders 2 days, 1 day, 1 hour, 15 min and 5 min before.',
+    'gtd-free':  'GTD + Free: reminders 1 day and 1 hour before.',
+    'gtd-paid':  'GTD + Paid: reminders 2 days, 1 day, and 1 hour before.',
+  };
+  document.getElementById('notif-hint').textContent = map[`${a}-${c}`] || '';
+}
+
+// ─────────────────────────────────────────────
+//  FILTERS
+// ─────────────────────────────────────────────
+document.getElementById('filter-row').addEventListener('click', e => {
+  const chip = e.target.closest('[data-filter]');
+  if (!chip) return;
+  activeFilter = chip.dataset.filter;
+  document.querySelectorAll('#filter-row .chip').forEach(c => c.classList.toggle('on', c === chip));
+  renderList();
+});
+
+// ─────────────────────────────────────────────
+//  SCREENS
+// ─────────────────────────────────────────────
+function switchScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelector(`#sc-${name}`).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.remove('on');
+    b.querySelectorAll('svg *[stroke]').forEach(el => el.setAttribute('stroke','var(--text3)'));
+    b.querySelector('.nav-label').style.color = 'var(--text3)';
+  });
+  btn.classList.add('on');
+  btn.querySelectorAll('svg *[stroke]').forEach(el => el.setAttribute('stroke','var(--primary)'));
+  btn.querySelector('.nav-label').style.color = 'var(--primary)';
+  btn.querySelectorAll('svg *[fill]:not([fill="none"])').forEach(el => el.setAttribute('fill','var(--primary)'));
+  if (name === 'cal') renderCalendar();
+  if (name === 'settings') updateStats();
+}
+
+// ─────────────────────────────────────────────
+//  THEME
+// ─────────────────────────────────────────────
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', settings.theme);
+  const dark = settings.theme === 'dark';
+  document.getElementById('theme-toggle').classList.toggle('on', dark);
+  document.getElementById('theme-sub').textContent = dark ? 'Currently dark' : 'Currently light';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#111113' : '#F8F7F4';
+}
+
+function toggleTheme() {
+  settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+  saveSettings();
+  applyTheme();
+}
+
+// ─────────────────────────────────────────────
+//  STATS
+// ─────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('st-total').textContent   = reminders.length;
+  document.getElementById('st-upcoming').textContent = reminders.filter(r=>r.status==='upcoming').length;
+  document.getElementById('st-minted').textContent   = reminders.filter(r=>r.status==='minted').length;
+  document.getElementById('st-missed').textContent   = reminders.filter(r=>r.status==='missed').length;
+}
+
+// ─────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─────────────────────────────────────────────
+//  HELPERS
+// ─────────────────────────────────────────────
+function setGreeting() {
+  const h = new Date().getHours();
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = g;
+}
+
+function fmtDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function fmtDisplay(iso) {
+  const d = new Date(iso);
+  const today = fmtDate(new Date()), tomorrow = fmtDate(new Date(Date.now()+86400000));
+  const ds = fmtDate(d);
+  const prefix = ds===today ? 'Today' : ds===tomorrow ? 'Tomorrow' : d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return `${prefix} · ${d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function saveReminders() { localStorage.setItem('reminders', JSON.stringify(reminders)); }
+function saveSettings()  { localStorage.setItem('settings',  JSON.stringify(settings));  }
+
+// ─────────────────────────────────────────────
+//  FORM INPUT
+// ─────────────────────────────────────────────
+document.getElementById('f-name').addEventListener('input', function(){ this.classList.remove('error'); });
+</script>
+</body>
+</html>

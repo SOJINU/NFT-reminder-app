@@ -1,0 +1,15 @@
+{
+  "name": "mint-reminder",
+  "version": "1.0.0",
+  "description": "NFT Mint Reminder — never miss a drop.",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve public",
+    "build": "echo 'Static site — no build step needed'",
+    "deploy": "vercel --prod"
+  },
+  "devDependencies": {
+    "serve": "^14.0.0",
+    "vercel": "^32.0.0"
+  }
+}
